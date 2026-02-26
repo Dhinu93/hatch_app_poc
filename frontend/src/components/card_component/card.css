@@ -1,0 +1,9 @@
+/* src/components/card.css */
+.card {
+  background: var(--card-bg);
+  color: var(--card-text);
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-top: 2rem;
+  transition: all 0.3s ease;
+}

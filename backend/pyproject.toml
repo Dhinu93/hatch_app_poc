@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "activeer-be"
+version = "0.1.0"
+description = "Activeer backend – FastAPI service"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = []
+dependencies = [
+  "fastapi==0.129.0",
+  "uvicorn[standard]==0.41.0",
+  "pydantic==2.12.5",
+  "pydantic-settings==2.13.0",
+  "asyncpg==0.31.0",
+  "httpx==0.28.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.hatch.envs.default]
+skip-install = true
+dependencies = [
+  "fastapi==0.129.0",
+  "uvicorn[standard]==0.41.0",
+  "pydantic==2.12.5",
+  "pydantic-settings==2.13.0",
+  "asyncpg==0.31.0",
+  "httpx==0.28.1",
+]
+env-vars = { PYTHONPATH = "src" }
+
+[tool.hatch.envs.default.scripts]
+build = "npm --prefix ../frontend run build -- --mode development"
+build-prod = "npm --prefix ../frontend run build -- --mode production"
+serve = "uvicorn main:app --host 0.0.0.0 --port 5001 --app-dir src"
+dev = ["build", "uvicorn main:app --host 0.0.0.0 --port 5001 --reload --app-dir src"]
+start = ["build", "serve"]
+start-prod = ["build-prod", "serve"]
+package = ["build-prod", "python -c \"import shutil; shutil.rmtree('../deploy/dist',True); shutil.copytree('../frontend/dist','../deploy/dist'); shutil.copy2('app.yml','../deploy/'); shutil.copy2('pyproject.toml','../deploy/')\""]
+
+[tool.hatch.envs.dev]
+template = "default"
+dependencies = [
+  "ipython",
+]
+env-vars = { PYTHONPATH = "src" }
+
+[tool.hatch.envs.test]
+dependencies = [
+  "pytest==9.0.2",
+  "pytest-asyncio==1.3.0",
+  "httpx==0.28.1",
+  "anyio==4.12.1",
+]
+env-vars = { PYTHONPATH = "src" }
+[tool.hatch.envs.test.scripts]
+test = "pytest {args:tests}"
+
+[tool.hatch.envs.lint]
+dependencies = [
+  "ruff==0.15.1",
+  "black==26.1.0",
+]
+env-vars = { PYTHONPATH = "src" }
+[tool.hatch.envs.lint.scripts]
+lint = "ruff check {args:src tests}"
+format = "black {args:src tests}"
+
+[tool.hatch.envs.types]
+extra-dependencies = [
+  "mypy==1.19.1",
+]
+[tool.hatch.envs.types.scripts]
+check = "mypy --install-types --non-interactive {args:src tests}"
